@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧮 Hesap Makinesi</title>
+<meta name="description" content="Ücretsiz online hesap makinesi.">
+<meta name="author" content="Kr3606">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="🧮 Hesap Makinesi">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#6c5ce7;--secondary:#a29bfe;--dark:#1e1e2e;--darker:#161622;--accent:#fd79a8;--calc-bg:#2d2d3a;--calc-btn:#3d3d4a;--calc-btn-hover:#4d4d5a}
+body{font-family:'Segoe UI',Tahoma,Verdana,sans-serif;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;min-height:100vh;overflow-x:hidden}
+.hidden{display:none!important}
+/* Hesap makinesi */
+#calculatorScreen{display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.calculator{background:var(--calc-bg);border-radius:20px;padding:25px;box-shadow:0 20px 60px rgba(0,0,0,.5);width:100%;max-width:350px}
+.calc-brand{text-align:center;color:#888;font-size:12px;margin-bottom:15px;letter-spacing:2px}
+.calc-display{background:#1a1a25;border-radius:10px;padding:20px;margin-bottom:20px;text-align:right}
+#calcInput{font-size:36px;color:#0f0;font-family:'Courier New',monospace;min-height:50px;word-break:break-all}
+#calcResult{font-size:16px;color:#888;min-height:20px;margin-top:5px}
+.calc-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.calc-btn{background:var(--calc-btn);border:0;border-radius:10px;padding:20px;font-size:20px;color:#fff;cursor:pointer;font-weight:600;transition:.2s}
+.calc-btn:hover{background:var(--calc-btn-hover);transform:scale(1.05)}
+.calc-btn:active{transform:scale(.95)}
+.calc-btn.operator{background:var(--primary)}
+.calc-btn.operator:hover{background:var(--secondary)}
+.calc-btn.equals{background:var(--accent);grid-column:span 2}
+.calc-btn.clear{background:#e74c3c}
+.calc-btn.code-btn{background:linear-gradient(135deg,#00b894,#00cec9);grid-column:span 4;margin-top:10px;font-size:16px;letter-spacing:1px}
+/* Site */
+#gameSite{display:none}
+#gameSite.active{display:block}
+header{background:linear-gradient(135deg,var(--primary),var(--accent));padding:15px 5%;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;box-shadow:0 4px 20px rgba(0,0,0,.3);position:sticky;top:0;z-index:1000}
+.logo{font-size:28px;font-weight:900}
+.search-box{flex:1;max-width:400px;min-width:200px;background:rgba(255,255,255,.2);border-radius:25px;padding:5px 15px}
+.search-box input{width:100%;background:transparent;border:0;color:#fff;padding:8px;outline:none;font-size:14px}
+.search-box input::placeholder{color:rgba(255,255,255,.7)}
+.hbtn{background:rgba(255,255,255,.25);border:0;color:#fff;padding:10px 16px;border-radius:20px;cursor:pointer;font-weight:600}
+.hbtn:hover{background:rgba(255,255,255,.4)}
+.hero{text-align:center;padding:40px 5% 20px}
+.hero h1{font-size:40px;margin-bottom:10px}
+.hero p{color:#aaa;margin-bottom:20px}
+.categories{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.cat-btn{background:var(--dark);border:2px solid var(--primary);color:#fff;padding:8px 18px;border-radius:20px;cursor:pointer}
+.cat-btn.active,.cat-btn:hover{background:var(--primary)}
+.section{padding:20px 5%}
+.section h2{margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+.card{position:relative;background:var(--dark);border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:.2s}
+.card:hover{transform:translateY(-5px)}
+.thumb{height:140px;display:flex;align-items:center;justify-content:center;font-size:60px;background:linear-gradient(135deg,var(--primary),var(--accent));cursor:pointer;position:relative;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);font-size:11px;padding:3px 8px;border-radius:10px}
+.info{padding:12px}
+.title{font-weight:700;margin-bottom:6px}
+.meta{display:flex;justify-content:space-between;color:#aaa;font-size:13px;margin-bottom:10px}
+.play{width:100%;background:var(--accent);border:0;color:#fff;padding:9px;border-radius:8px;cursor:pointer;font-weight:700}
+.del{display:none;position:absolute;top:8px;right:8px;z-index:2;background:#e74c3c;border:0;color:#fff;padding:5px 9px;border-radius:8px;cursor:pointer}
+.admin .del{display:block}
+.admin-panel{display:none;margin:30px 5%;padding:25px;background:var(--dark);border-radius:14px;border:2px solid var(--accent)}
+.admin-panel.active{display:block}
+.fg{margin-bottom:14px}
+.fg label{display:block;margin-bottom:5px;color:#ccc}
+.fg input,.fg select,.fg textarea{width:100%;padding:11px;background:var(--darker);border:2px solid var(--primary);border-radius:8px;color:#fff;font-size:15px}
+.btn{background:var(--primary);border:0;color:#fff;padding:12px 24px;border-radius:8px;cursor:pointer;font-size:15px;margin:4px 4px 0 0}
+.btn.red{background:#e74c3c}
+.btn.pink{background:var(--accent)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2000;align-items:center;justify-content:center;padding:15px}
+.modal.active{display:flex}
+.box{background:var(--dark);border:2px solid var(--accent);border-radius:14px;padding:25px;width:100%;max-width:420px;text-align:center}
+.box h3{color:var(--accent);margin-bottom:15px}
+.box p{margin-bottom:18px;color:#ddd}
+.box input{width:100%;padding:14px;background:var(--darker);border:2px solid var(--primary);border-radius:8px;color:#fff;font-size:18px;text-align:center;margin-bottom:18px}
+.game-box{max-width:1000px;padding:0;overflow:hidden;text-align:left}
+.game-box .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:var(--darker)}
+.game-box iframe{width:100%;height:70vh;border:0;background:#000}
+.game-box .info{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+footer{background:var(--darker);padding:30px 5%;text-align:center;color:#888;margin-top:40px}
+.loading{position:fixed;inset:0;background:var(--darker);display:flex;align-items:center;justify-content:center;z-index:5000}
+.spinner{width:50px;height:50px;border:4px solid var(--dark);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:768px){.hero h1{font-size:28px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.search-box{order:3;max-width:none;flex-basis:100%}.game-box iframe{height:55vh}}
+#adminPanel{display:block}
+.admin-only{display:none}.admin .admin-only{display:block}
+.del.show{display:block}
+.badge.mine{top:auto;bottom:8px;background:var(--primary)}
+.theme-movies{--primary:#b81d24;--accent:#f5c518}
+.theme-movies .thumb{height:auto;aspect-ratio:2/3;font-size:70px}
+.theme-movies .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.theme-movies .hero{background:radial-gradient(circle at 50% 0,rgba(184,29,36,.45),transparent 70%)}
+.theme-movies .play{color:#000}
+.hero{background:radial-gradient(circle at 50% 0,rgba(108,92,231,.35),transparent 70%)}
+.card{animation:pop .4s both;border:1px solid rgba(255,255,255,.06)}
+.card:hover{box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.thumb img{transition:transform .3s}.card:hover .thumb img{transform:scale(1.08)}
+.section h2{border-left:5px solid var(--accent);padding-left:12px}
+header{backdrop-filter:blur(8px)}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}}
+.adv-toggle{grid-column:span 4;padding:12px;font-size:14px;background:#34344a}
+.adv-panel{grid-column:span 4;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:0;overflow:hidden;transition:max-height .45s}
+.adv-panel.open{max-height:480px}
+.adv-panel .calc-btn{padding:13px 4px;font-size:15px;background:#34344a}
+.adv-panel .calc-btn.clear{background:#e74c3c}
+.adv-panel small{grid-column:span 4;color:#888;text-align:center}
+.calculator{transition:max-width .4s}.calculator.wide{max-width:440px}
+.box input[type=color]{width:60px;height:40px;padding:2px;margin:0 8px}
+.box label{display:inline-block;margin:6px;color:#ccc}
+body{background:linear-gradient(135deg,#14142b,#1b1f3b 50%,#2a1b3d) fixed}
+.card{background:linear-gradient(180deg,#252540,var(--dark));border-radius:16px}
+.thumb::after{content:'';position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.45));pointer-events:none}
+.play{transition:.2s}.play:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.cat-btn{transition:.2s}.cat-btn.active{box-shadow:0 0 14px var(--primary)}
+.box{backdrop-filter:blur(10px);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:var(--primary);border-radius:6px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.sec-head h2{margin:0!important}
+.sec-head select{background:var(--dark);color:#fff;border:2px solid var(--primary);border-radius:20px;padding:8px 12px;margin-right:6px}
+.sec-head .hbtn{background:var(--primary)}
+.trow{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.heart{background:none;border:0;cursor:pointer;font-size:18px;line-height:1}
+.seg{display:flex;gap:6px;margin-bottom:16px}
+.seg button{flex:1;padding:10px;border-radius:10px;border:2px solid var(--primary);background:var(--darker);color:#fff;cursor:pointer}
+.seg button.on{background:var(--primary)}
+.add-grid{display:grid;grid-template-columns:1fr 260px;gap:24px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.preview{position:sticky;top:90px;align-self:start}
+.preview h4{color:#aaa;margin-bottom:10px}
+#pvBox{pointer-events:none}
+.admin-panel .sub{color:#888;margin:6px 0 18px}
+.thumb img.fav{width:64px;height:64px;object-fit:contain}
+.toast{position:fixed;bottom:24px;left:0;right:0;margin:auto;width:max-content;max-width:90%;background:var(--dark);border:2px solid var(--accent);padding:12px 22px;border-radius:30px;z-index:6000}
+@media(max-width:768px){.add-grid{grid-template-columns:1fr}.preview{position:static}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading"><div class="spinner"></div></div>
+
+<!-- HESAP MAKİNESİ -->
+<div id="calculatorScreen">
+  <div class="calculator" id="calcBox">
+    <div class="calc-brand">CASIO</div>
+    <div class="calc-display">
+      <div id="calcInput">0</div>
+      <div id="calcResult"></div>
+    </div>
+    <div class="calc-buttons">
+      <button class="calc-btn adv-toggle" data-a="adv">🧪 Gelişmiş mod ⇅</button>
+      <div class="adv-panel" id="advPanel">
+        <button class="calc-btn" data-v="^2">x²</button>
+        <button class="calc-btn" data-v="^3">x³</button>
+        <button class="calc-btn" data-v="^">xʸ</button>
+        <button class="calc-btn" data-v="sqrt(">√</button>
+        <button class="calc-btn" data-v="fakt(">n!</button>
+        <button class="calc-btn" data-v="abs(">|x|</button>
+        <button class="calc-btn" data-v="%">mod</button>
+        <button class="calc-btn" data-v="1/(">1/x</button>
+        <button class="calc-btn" data-v="ebob(">EBOB</button>
+        <button class="calc-btn" data-v="ekok(">EKOK</button>
+        <button class="calc-btn" data-v="asal(">Asal?</button>
+        <button class="calc-btn" data-v=",">,</button>
+        <button class="calc-btn" data-v="sin(">sin</button>
+        <button class="calc-btn" data-v="cos(">cos</button>
+        <button class="calc-btn" data-v="tan(">tan</button>
+        <button class="calc-btn" data-v="log(">log</button>
+        <button class="calc-btn" data-v="ln(">ln</button>
+        <button class="calc-btn" data-v="pi">π</button>
+        <button class="calc-btn" data-v="e">e</button>
+        <button class="calc-btn clear" data-a="back">⌫</button>
+        <small>EBOB/EKOK: ebob(12,18) şeklinde, sayıları , ile ayır. sin/cos/tan derece ile çalışır.</small>
+      </div>
+      <button class="calc-btn clear" data-a="clear">C</button>
+      <button class="calc-btn" data-v="(">(</button>
+      <button class="calc-btn" data-v=")">)</button>
+      <button class="calc-btn operator" data-v="/">÷</button>
+      <button class="calc-btn" data-v="7">7</button>
+      <button class="calc-btn" data-v="8">8</button>
+      <button class="calc-btn" data-v="9">9</button>
+      <button class="calc-btn operator" data-v="*">×</button>
+      <button class="calc-btn" data-v="4">4</button>
+      <button class="calc-btn" data-v="5">5</button>
+      <button class="calc-btn" data-v="6">6</button>
+      <button class="calc-btn operator" data-v="-">−</button>
+      <button class="calc-btn" data-v="1">1</button>
+      <button class="calc-btn" data-v="2">2</button>
+      <button class="calc-btn" data-v="3">3</button>
+      <button class="calc-btn operator" data-v="+">+</button>
+      <button class="calc-btn" data-v="0">0</button>
+      <button class="calc-btn" data-v=".">.</button>
+      <button class="calc-btn equals" data-a="eq">=</button>
+      <button class="calc-btn code-btn" data-a="code">🔓 KOD YERİ</button>
+    </div>
+  </div>
+</div>
+
+<!-- SİTE (9999 = Oyunlar, 8888 = N Movies) -->
+<div id="gameSite">
+  <header>
+    <span class="logo" id="siteLogo"></span>
+    <div class="search-box"><input type="text" id="searchInput"></div>
+    <div>
+      <button class="hbtn" id="addOpen">➕ Ekle</button>
+      <button class="hbtn" id="profBtn">👤 Profil</button>
+      <button class="hbtn" id="adminOpen">⚙️ Yönetici</button>
+      <button class="hbtn" id="backBtn">🧮 Çık</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1 id="heroTitle"></h1>
+    <p id="heroText"></p>
+    <div class="categories" id="cats"></div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2 id="listTitle"></h2>
+      <div><select id="sortSel"><option value="new">🕒 Yeni</option><option value="rate">⭐ Puan</option><option value="name">🔤 A-Z</option></select><button class="hbtn" id="rndBtn">🎲 Rastgele</button></div></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="admin-panel" id="adminPanel">
+    <h2 id="adminTitle"></h2>
+    <p class="sub">Kendi listene ekle. Yönetici girişi yaptıysan herkese de ekleyebilirsin.</p>
+    <div class="add-grid">
+      <form id="addForm">
+        <div class="seg" id="modeSeg">
+          <button type="button" class="on" data-m="external">↗ Başka siteye yönlendir</button>
+          <button type="button" data-m="embed">🖼️ Site içinde aç</button>
+        </div>
+        <input type="hidden" id="fMode" value="external">
+        <div class="fg"><label>Ad *</label><input id="fName" required maxlength="60"></div>
+        <div class="fg"><label>Link *</label><input id="fUrl" type="url" required placeholder="https://..."></div>
+        <div class="row2">
+          <div class="fg"><label>Kategori</label><select id="fCat"></select></div>
+          <div class="fg"><label>Nereye kaydedilsin?</label><select id="fScope"></select></div>
+        </div>
+        <div class="fg"><label>Açıklama</label><textarea id="fDesc" maxlength="200" placeholder="Kısa bilgi..."></textarea></div>
+        <div class="fg"><label>Kapak (resim linki ya da emoji, boşsa sitenin ikonu)</label><input id="fImage" placeholder="https://...jpg veya 🎮"></div>
+        <div class="row2">
+          <div class="fg"><label>Puan (opsiyonel)</label><input id="fRate" type="number" step="0.1" min="0" max="10"></div>
+          <div class="fg"><label>Ek bilgi (opsiyonel)</label><input id="fExtra" placeholder="2024 • 2s 10dk"></div>
+        </div>
+        <button type="submit" class="btn pink" id="saveBtn">💾 Kaydet</button>
+      </form>
+      <div class="preview"><h4>👀 Önizleme</h4><div id="pvBox"></div></div>
+    </div>
+    <div class="admin-only" style="margin-top:20px">
+      <h3 style="margin-bottom:10px">🏷️ Kategori ekle</h3>
+      <div class="fg"><input id="cName" placeholder="Örn: Shooter"></div>
+      <div class="fg"><input id="cEmoji" placeholder="Emoji (örn: 🔫)" maxlength="4"></div>
+      <button class="btn pink" id="cAdd" type="button">Kategori ekle</button>
+      <button class="btn red" id="logoutBtn">🔒 Yönetici çıkışı</button>
+    </div>
+  </section>
+
+  <footer><p>🌐 hesapmakinesioyna.com</p></footer>
+</div>
+
+<!-- Site içi oynatma penceresi -->
+<div class="modal" id="gameModal">
+  <div class="box game-box">
+    <div class="bar"><b id="modalTitle"></b><button class="btn red" id="modalClose">✕</button></div>
+    <iframe id="gameFrame" src="about:blank" allowfullscreen referrerpolicy="no-referrer" allow="fullscreen; autoplay; gamepad" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-modals"></iframe>
+    <div class="info">
+      <span id="modalDesc"></span>
+      <span>
+        <button class="btn" id="fsBtn">🖥️ Tam Ekran</button>
+        <button class="btn" id="refBtn">🔄 Yenile</button>
+        <button class="btn" id="newTab">↗ Açılmıyor mu? Başka sitede aç</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Başka siteye gitme onayı -->
+<div class="modal" id="confirmModal">
+  <div class="box">
+    <h3>⚠️ Another site</h3>
+    <p id="confirmText"></p>
+    <button class="btn pink" id="yesBtn">Yes, I agree</button>
+    <button class="btn red" id="noBtn">No</button>
+  </div>
+</div>
+
+<!-- Yönetici şifresi -->
+<div class="modal" id="passModal">
+  <div class="box">
+    <h3>🔐 Yönetici Şifresi</h3>
+    <input type="password" id="adminPassword" placeholder="Şifreyi girin">
+    <button class="btn pink" id="passOk">✅ Giriş</button>
+    <button class="btn red" id="passCancel">❌ İptal</button>
+  </div>
+</div>
+
+<div class="modal" id="authModal"><div class="box">
+  <h3>👋 Hoş geldin</h3>
+  <input type="email" id="aMail" autocomplete="email" placeholder="E-posta">
+  <input type="password" id="aPass" autocomplete="current-password" placeholder="Şifre (en az 6 karakter)">
+  <button class="btn pink" id="aLogin">Giriş yap</button>
+  <button class="btn" id="aReg">Hesap aç</button>
+  <button class="btn red" id="aGuest">Misafir olarak gir</button>
+  <p id="aMsg" style="margin:12px 0 0;color:#f88"></p>
+</div></div>
+<div class="modal" id="profModal"><div class="box">
+  <h3>👤 Profil</h3>
+  <p id="profWho"></p>
+  <input id="pName" placeholder="Adın">
+  <label>Ana renk <input type="color" id="pC1"></label>
+  <label>Vurgu rengi <input type="color" id="pC2"></label><br>
+  <button class="btn pink" id="pSave">Kaydet</button>
+  <button class="btn" id="pReset">Renkleri sıfırla</button>
+  <button class="btn red" id="pOut">Çıkış yap</button>
+</div></div>
+
+<script>
+// ============ FIREBASE AYARI ============
+// DİKKAT: Buraya Firebase konsolundaki GERÇEK değerlerini yapıştır.
+const firebaseConfig = {
+  apiKey: "AIzaSyDxxxxxxxxxxxxxxxxxxxxxx",
+  authDomain: "hesapmakinesioyna.firebaseapp.com",
+  projectId: "hesapmakinesioyna",
+  storageBucket: "hesapmakinesioyna.appspot.com",
+  messagingSenderId: "987654321",
+  appId: "1:987654321:web:yyyyy"
+};
+const ADMIN_PASSWORD = 'Kr3606';
+const ADMIN_KEY = 'adminLoggedIn_Kr3606';
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+  del: k => { try { localStorage.removeItem(k); } catch {} }
+};
+
+// Firebase yüklenemese bile hesap makinesi çalışsın diye ihtiyaç olunca yüklenir
+let fb = null;
+async function fire() {
+  if (!fb) {
+    const base = 'https://www.gstatic.com/firebasejs/10.7.1/';
+    const A = await import(base + 'firebase-app.js');
+    const F = await import(base + 'firebase-firestore.js');
+    const Au = await import(base + 'firebase-auth.js');
+    const app = A.initializeApp(firebaseConfig);
+    fb = { F, Au, db: F.getFirestore(app), auth: Au.getAuth(app) };
+  }
+  return fb;
+}
+
+// ============ BÖLÜMLER ============
+// mode: 'embed' = site içinde aç, 'external' = başka siteye yönlendir (onaylı)
+const SECTIONS = {
+  games: {
+    col: 'games', icon: '🎮', noun: 'game', verb: 'OYNA', logo: '🎮 GameZone',
+    hero: '🚀 ÜCRETSİZ ONLINE OYUNLAR', text: 'Yüzlerce tarayıcı oyunu seni bekliyor! İndirme yok, kayıt yok!',
+    list: '🔥 Popüler Oyunlar', ph: 'Oyun ara...', addTitle: '📤 Oyun Ekle',
+    cats: [['all','🎯 Tümü'],['action','⚔️ Aksiyon'],['puzzle','🧩 Bulmaca'],['racing','🏎️ Yarış'],['sports','⚽ Spor'],['arcade','🕹️ Arcade'],['shooter','🔫 Shooter'],['sandbox','🧱 Sandbox'],['strategy','♟️ Strateji'],['adventure','🗺️ Macera'],['multiplayer','👥 Çok oyunculu']],
+    defaults: [
+      { name:'2048', category:'puzzle', mode:'embed', url:'https://play2048.co/', image:'🧩', desc:'Klasik 2048 bulmaca oyunu.', rating:4.8, plays:'10M+' },
+      { name:'Hextris', category:'puzzle', mode:'embed', url:'https://hextris.io/', image:'🔷', desc:"Tetris'in altıgen versiyonu.", rating:4.7, plays:'5M+' },
+      { name:'Pacman', category:'arcade', mode:'external', url:'https://freepacman.org/', image:'👻', desc:'Efsanevi Pacman!', rating:4.9, plays:'50M+' },
+      { name:'Chess.com', category:'sports', mode:'external', url:'https://www.chess.com/play/online', image:'♟️', desc:'Online satranç.', rating:4.9, plays:'100M+' },
+      { name:'Skribbl.io', category:'arcade', mode:'external', url:'https://skribbl.io/', image:'🎨', desc:'Çiz ve tahmin et!', rating:4.6, plays:'20M+' },
+      { name:'Agar.io', category:'action', mode:'external', url:'https://agar.io/', image:'🔴', desc:'Büyük hücreleri ye!', rating:4.5, plays:'100M+' },
+      { name:'Slither.io', category:'action', mode:'external', url:'https://slither.io/', image:'🐍', desc:'Yılan oyunu!', rating:4.4, plays:'80M+' },
+      { name:'Cookie Clicker', category:'arcade', mode:'external', url:'https://orteil.dashnet.org/cookieclicker/', image:'🍪', desc:'Kurabiye tıkla!', rating:4.8, plays:'50M+' }
+    ]
+  },
+  movies: {
+    col: 'movies', icon: '🎬', noun: 'movie', verb: 'İZLE', logo: '🎬 N Movies',
+    hero: '🍿 N MOVIES', text: 'Filmler seni bekliyor!',
+    list: '🔥 Filmler', ph: 'Film ara...', addTitle: '📤 Film Ekle',
+    cats: [['all','🎯 Tümü'],['action','💥 Aksiyon'],['comedy','😂 Komedi'],['drama','🎭 Dram'],['horror','👻 Korku'],['scifi','🚀 Bilim Kurgu'],['animation','🎨 Animasyon'],['romance','💕 Romantik'],['thriller','🔪 Gerilim'],['doc','📽️ Belgesel']],
+    defaults: []
+  }
+};
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const safe = u => /^https?:\/\//i.test(u || '');
+const isAdmin = () => store.get(ADMIN_KEY) === 'true';
+
+let sec = null, all = [], filter = 'all', cloudWarn = false, pending = null, current = null;
+
+// ============ HESAP MAKİNESİ ============
+let disp = '0', fresh = false;
+function upd(res = '') { $('calcInput').textContent = disp; $('calcResult').textContent = res; }
+function calcInput(v) {
+  if (fresh) { fresh = false; if (!/^[+\-*\/^%]/.test(v)) disp = '0'; }
+  if ((v === 'pi' || v === 'e') && /[\d)]$/.test(disp)) v = '*' + v;
+  disp = (disp === '0' && !/^[.,+\-*\/^%]/.test(v)) ? v : disp + v;
+  upd();
+}
+function calcClear() { disp = '0'; fresh = false; upd(); }
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const rad = d => d * Math.PI / 180;
+const FN = {
+  sqrt: Math.sqrt, abs: Math.abs, log: Math.log10, ln: Math.log, pi: Math.PI, e: Math.E,
+  sin: d => Math.sin(rad(d)), cos: d => Math.cos(rad(d)), tan: d => Math.tan(rad(d)),
+  ebob: (...a) => a.reduce(gcd), ekok: (...a) => a.reduce((x, y) => x / gcd(x, y) * y),
+  fakt: n => { if (n < 0 || n > 170 || n % 1) return NaN; let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; },
+  asal: n => { if (n < 2 || n % 1) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; }
+};
+function calc() {
+  let x = disp.replace(/\^/g, '**');
+  if (!/^[\d+\-*/().,%\sa-z]+$/.test(x)) { upd('= Hata'); return; }
+  try {
+    x = x.replace(/[a-z]+/g, w => { if (!Object.prototype.hasOwnProperty.call(FN, w)) throw 0; return 'FN.' + w; });
+    const r = Function('FN', '"use strict";return (' + x + ')')(FN);
+    if (typeof r === 'boolean') upd(r ? '= Evet ✓' : '= Hayır ✗');
+    else if (Number.isFinite(r)) { const ex = disp; disp = String(parseFloat(r.toPrecision(12))); fresh = true; upd(ex + ' ='); }
+    else upd('= Hata');
+  } catch { upd('= Hata'); }
+}
+function enter() {
+  const key = { '9999': 'games', '8888': 'movies' }[disp];
+  if (key) openSection(key); else calc();
+}
+document.querySelector('.calc-buttons').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'clear') calcClear();
+  else if (a === 'eq') calc();
+  else if (a === 'code') enter();
+  else if (a === 'adv') { $('advPanel').classList.toggle('open'); $('calcBox').classList.toggle('wide'); }
+  else if (a === 'back') { disp = disp.length > 1 ? disp.slice(0, -1) : '0'; upd(); }
+  else calcInput(b.dataset.v);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModals(); return; }
+  if ($('calculatorScreen').classList.contains('hidden') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[\d+\-*/().,^%]$/.test(e.key)) calcInput(e.key);
+  else if (e.key === 'Enter') { e.preventDefault(); enter(); }
+  else if (e.key === 'Backspace') { disp = disp.length > 1 ? disp.slice(0, -1) : '0'; upd(); }
+  else if (e.key === 'Delete') calcClear();
+});
+
+// ============ BÖLÜM AÇ / KAPAT ============
+async function openSection(key) {
+  pendingKey = key; upd('⏳ Yükleniyor...');
+  if (!(await ensureWho())) { upd(); return; }
+  sec = SECTIONS[key]; filter = 'all'; cloudWarn = false; all = [];
+  $('calculatorScreen').classList.add('hidden');
+  $('gameSite').classList.add('active');
+  $('siteLogo').textContent = sec.logo;
+  $('heroTitle').textContent = sec.hero;
+  $('heroText').textContent = sec.text;
+  $('listTitle').textContent = sec.list;
+  $('adminTitle').textContent = sec.addTitle;
+  $('searchInput').value = ''; $('searchInput').placeholder = sec.ph;
+  extra = []; buildCats();
+  applyAdmin();
+  $('gameSite').classList.toggle('theme-movies', key === 'movies');
+  applyProfile();
+  preview();
+  loadItems();
+}
+function backToCalc() {
+  closeModals();
+  $('gameSite').classList.remove('active');
+  $('calculatorScreen').classList.remove('hidden');
+  disp = '0'; upd();
+}
+$('backBtn').onclick = backToCalc;
+
+// ============ LİSTELEME ============
+async function loadItems() {
+  const my = ++loadId, S = sec;
+  $('grid').textContent = 'Yükleniyor...';
+  const saved = [];
+  try {
+    const { F, db } = await fire();
+    (await F.getDocs(F.collection(db, S.col))).forEach(d => saved.push({ ...d.data(), id: d.id, saved: true }));
+    cloudWarn = false; extra = [];
+    try { (await F.getDocs(F.collection(db, 'categories'))).forEach(d => { const x = d.data(); if (x.section === S.col) extra.push([x.key, x.label]); }); } catch (err) { console.error(err); }
+  } catch (err) { console.error(err); cloudWarn = true; }
+  if (my !== loadId) return;
+  buildCats();
+  const mine = (prof.items || []).filter(i => i.section === sec.col).map(i => ({ ...i, mine: true }));
+  all = [...sec.defaults, ...saved, ...mine];
+  render();
+}
+const msg = t => { const p = el('p', '', t); p.style.cssText = 'grid-column:1/-1;color:#888'; return p; };
+function render() {
+  const q = $('searchInput').value.trim().toLowerCase(), grid = $('grid');
+  grid.innerHTML = '';
+  if (cloudWarn) grid.append(msg('⚠️ Bulut bağlantısı kurulamadı, sadece varsayılan içerik gösteriliyor.'));
+  const list = all.filter(g => (filter === 'all' || (filter === 'fav' ? isFav(g) : g.category === filter)) && (!q || (g.name + ' ' + (g.desc || '')).toLowerCase().includes(q)));
+  const so = $('sortSel').value;
+  list.sort(so === 'name' ? (a, b) => a.name.localeCompare(b.name, 'tr') : so === 'rate' ? (a, b) => (b.rating || 0) - (a.rating || 0) : (a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  if (!list.length) { grid.append(msg('Burada henüz bir şey yok.')); return; }
+  list.forEach(g => grid.append(card(g)));
+}
+function card(g) {
+  const c = el('div', 'card'), ext = g.mode === 'external';
+  if (g.saved || g.mine) {
+    const d = el('button', 'del' + (g.mine ? ' show' : ''), '🗑️ Sil');
+    d.onclick = e => { e.stopPropagation(); removeItem(g); };
+    c.append(d);
+  }
+  const t = el('div', 'thumb');
+  if (/^https?:/i.test(g.image || '')) {
+    const img = new Image(); img.src = g.image; img.alt = g.name;
+    if (g.image.includes('/s2/favicons')) img.className = 'fav';
+    img.onerror = () => { img.remove(); t.prepend(sec.icon); };
+    t.append(img);
+  } else t.textContent = g.image || sec.icon;
+  if (ext) t.append(el('span', 'badge', '↗ Harici'));
+  if (g.mine) t.append(el('span', 'badge mine', '👤 Benim'));
+  const open = () => openItem(g);
+  t.onclick = open;
+  const info = el('div', 'info');
+  const meta = el('div', 'meta');
+  meta.append(el('span', '', '⭐ ' + (g.rating || 4.5)), el('span', '', '👁 ' + (g.plays || 'Yeni')));
+  const b = el('button', 'play', '▶ ' + sec.verb);
+  b.onclick = open;
+  const h = el('button', 'heart', isFav(g) ? '❤️' : '🤍');
+  h.onclick = () => { toggleFav(g); h.textContent = isFav(g) ? '❤️' : '🤍'; };
+  const trow = el('div', 'trow'); trow.append(el('div', 'title', g.name), h);
+  info.append(trow, meta, b);
+  c.append(t, info);
+  return c;
+}
+$('searchInput').addEventListener('input', render);
+
+// ============ AÇMA: SİTE İÇİ / HARİCİ ============
+function openEmbed(g) {
+  if (!safe(g.url)) { alert('Geçersiz link'); return; }
+  current = g;
+  $('modalTitle').textContent = g.name;
+  $('modalDesc').textContent = g.desc || '';
+  $('gameFrame').src = g.url;
+  $('gameModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function askExternal(g) {
+  if (!safe(g.url)) { alert('Geçersiz link'); return; }
+  pending = g;
+  $('confirmText').textContent = 'This ' + sec.noun + ' will take place on another site. Do you agree?';
+  $('confirmModal').classList.add('active');
+}
+$('yesBtn').onclick = () => {
+  const g = pending; pending = null;
+  $('confirmModal').classList.remove('active');
+  if (g) window.open(g.url, '_blank', 'noopener,noreferrer'); // aynı sekmede yönlendirmek istersen: location.href = g.url
+};
+$('noBtn').onclick = () => { pending = null; $('confirmModal').classList.remove('active'); };
+$('modalClose').onclick = closeModals;
+$('fsBtn').onclick = () => $('gameFrame').requestFullscreen?.();
+$('refBtn').onclick = () => { const f = $('gameFrame'); f.src = f.src; };
+$('newTab').onclick = () => { if (current) { const g = current; closeModals(); askExternal(g); } };
+function closeModals() {
+  document.querySelectorAll('.modal').forEach(m => { if (!(m.id === 'authModal' && !who)) m.classList.remove('active'); });
+  $('gameFrame').src = 'about:blank';
+  document.body.style.overflow = '';
+  pending = null;
+}
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
+
+// ============ YÖNETİCİ ============
+function applyAdmin() {
+  $('gameSite').classList.toggle('admin', isAdmin());
+  $('fScope').innerHTML = '';
+  if (isAdmin()) $('fScope').append(new Option('🌍 Herkese (yönetici)', 'global'));
+  $('fScope').append(new Option('👤 Sadece bana', 'me'));
+}
+$('adminOpen').onclick = () => {
+  if (isAdmin()) $('adminPanel').scrollIntoView({ behavior: 'smooth' });
+  else { $('adminPassword').value = ''; $('passModal').classList.add('active'); $('adminPassword').focus(); }
+};
+function checkPass() {
+  if ($('adminPassword').value === ADMIN_PASSWORD) {
+    store.set(ADMIN_KEY, 'true');
+    closeModals(); applyAdmin();
+    $('adminPanel').scrollIntoView({ behavior: 'smooth' });
+  } else alert('❌ Yanlış şifre!');
+}
+$('passOk').onclick = checkPass;
+$('passCancel').onclick = closeModals;
+$('adminPassword').addEventListener('keydown', e => { if (e.key === 'Enter') checkPass(); });
+$('logoutBtn').onclick = () => { store.del(ADMIN_KEY); applyAdmin(); };
+
+$('addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const url = $('fUrl').value.trim();
+  if (!safe(url)) { alert('Link http:// veya https:// ile başlamalı'); return; }
+  const b = $('saveBtn'); b.disabled = true; b.textContent = 'Kaydediliyor...';
+  let saved = true;
+  try {
+    const item = { name: $('fName').value.trim(), category: $('fCat').value, mode: $('fMode').value, url,
+      image: $('fImage').value.trim() || favicon(url) || sec.icon, desc: $('fDesc').value.trim(),
+      rating: parseFloat($('fRate').value) || 5, plays: $('fExtra').value.trim() || 'Yeni', createdAt: new Date().toISOString() };
+    if ($('fScope').value === 'global') { const { F, db } = await fire(); await F.addDoc(F.collection(db, sec.col), item); }
+    else { prof.items.push({ ...item, section: sec.col, pid: Date.now() }); saved = await saveProfile(); }
+    $('addForm').reset(); setMode('external'); preview();
+    if (saved) toast('✅ Kaydedildi!');
+    await loadItems();
+  } catch (err) { console.error(err); alert('❌ Kayıt başarısız: ' + err.message); }
+  finally { b.disabled = false; b.textContent = '💾 Kaydet'; }
+});
+async function removeItem(g) {
+  if (!confirm('Silmek istediğine emin misin?')) return;
+  if (g.mine) { prof.items = prof.items.filter(i => i.pid !== g.pid); await saveProfile(); await loadItems(); return; }
+  try {
+    const { F, db } = await fire();
+    await F.deleteDoc(F.doc(db, sec.col, g.id));
+    await loadItems();
+  } catch (err) { alert('Silme hatası: ' + err.message); }
+}
+
+// ============ HESAP / PROFİL / KATEGORİ ============
+let who = null, pendingKey = null, extra = [], prof = { name: '', c1: '', c2: '', items: [] };
+function buildCats() {
+  const list = [...sec.cats, ...extra], cats = $('cats');
+  cats.innerHTML = '';
+  [...list, ['fav', '❤️ Favoriler']].forEach(([v, label]) => {
+    const b = el('button', 'cat-btn' + (v === filter ? ' active' : ''), label);
+    b.onclick = () => { filter = v; [...cats.children].forEach(c => c.classList.toggle('active', c === b)); render(); };
+    cats.append(b);
+  });
+  const prev = $('fCat').value; $('fCat').innerHTML = '';
+  list.slice(1).forEach(([v, l]) => $('fCat').append(new Option(l, v)));
+  if (prev) $('fCat').value = prev;
+}
+async function ensureWho() {
+  if (who) return true;
+  try {
+    const { Au, auth } = await fire();
+    await auth.authStateReady();
+    const u = auth.currentUser;
+    if (u) who = { uid: u.uid, mail: u.email };
+  } catch (e) { console.error(e); }
+  if (!who && store.get('guest') === '1') who = { guest: true };
+  if (!who) { $('authModal').classList.add('active'); return false; }
+  await loadProfile();
+  return true;
+}
+async function authGo(kind) {
+  $('aMsg').textContent = '';
+  try {
+    if (kind === 'guest') { store.set('guest', '1'); who = { guest: true }; }
+    else {
+      const { Au, auth } = await fire();
+      const f = kind === 'reg' ? Au.createUserWithEmailAndPassword : Au.signInWithEmailAndPassword;
+      const c = await f(auth, $('aMail').value.trim(), $('aPass').value);
+      store.del('guest'); who = { uid: c.user.uid, mail: c.user.email };
+    }
+    $('authModal').classList.remove('active');
+    await loadProfile();
+    openSection(pendingKey);
+  } catch (e) { $('aMsg').textContent = AUTH_ERR[e.code] || 'Hata: ' + (e.code || e.message); }
+}
+$('aLogin').onclick = () => authGo('login');
+$('aReg').onclick = () => authGo('reg');
+$('aGuest').onclick = () => authGo('guest');
+async function loadProfile() {
+  prof = { name: '', c1: '', c2: '', items: [] };
+  if (who.guest) { try { Object.assign(prof, JSON.parse(store.get('prof_guest') || '{}')); } catch {} }
+  else try { const { F, db } = await fire(); const s = await F.getDoc(F.doc(db, 'users', who.uid)); if (s.exists()) Object.assign(prof, s.data()); } catch (e) { console.error(e); try { Object.assign(prof, JSON.parse(store.get('prof_' + who.uid) || '{}')); } catch {} }
+  prof.items = prof.items || [];
+}
+async function saveProfile(quiet) {
+  store.set('prof_' + (who.uid || 'guest'), JSON.stringify(prof));
+  if (who.guest) return true;
+  try { const { F, db } = await fire(); await F.setDoc(F.doc(db, 'users', who.uid), prof); return true; }
+  catch (e) { console.error(e); if (!quiet) alert('Buluta kaydedilemedi (' + (e.code || e.message) + '). Bu cihazda kayıtlı kaldı.'); return false; }
+}
+function applyProfile() {
+  const s = $('gameSite').style;
+  prof.c1 ? s.setProperty('--primary', prof.c1) : s.removeProperty('--primary');
+  prof.c2 ? s.setProperty('--accent', prof.c2) : s.removeProperty('--accent');
+  if (sec) $('heroText').textContent = (prof.name ? 'Merhaba ' + prof.name + '! ' : '') + sec.text;
+}
+$('addOpen').onclick = () => $('adminPanel').scrollIntoView({ behavior: 'smooth' });
+$('profBtn').onclick = () => {
+  $('profWho').textContent = who.guest ? 'Misafir (veriler bu cihazda kalır)' : who.mail;
+  $('pName').value = prof.name;
+  $('pC1').value = prof.c1 || '#6c5ce7'; $('pC2').value = prof.c2 || '#fd79a8';
+  $('profModal').classList.add('active');
+};
+$('pSave').onclick = async () => {
+  prof.name = $('pName').value.trim();
+  if ($('pC1').value !== (prof.c1 || '#6c5ce7')) prof.c1 = $('pC1').value;
+  if ($('pC2').value !== (prof.c2 || '#fd79a8')) prof.c2 = $('pC2').value;
+  applyProfile(); await saveProfile(); closeModals();
+};
+$('pReset').onclick = async () => { prof.c1 = prof.c2 = ''; applyProfile(); await saveProfile(); closeModals(); };
+$('pOut').onclick = async () => {
+  store.del('guest');
+  try { if (!who.guest) { const { Au, auth } = await fire(); await Au.signOut(auth); } } catch {}
+  who = null; prof = { name: '', c1: '', c2: '', items: [] }; applyProfile(); backToCalc();
+};
+$('cAdd').onclick = async () => {
+  const n = $('cName').value.trim(); if (!n) return;
+  const key = n.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'k' + Date.now();
+  try {
+    const { F, db } = await fire();
+    await F.addDoc(F.collection(db, 'categories'), { section: sec.col, key, label: ($('cEmoji').value.trim() || '🏷️') + ' ' + n });
+    $('cName').value = $('cEmoji').value = ''; await loadItems();
+  } catch (e) { alert('Kategori eklenemedi: ' + e.message); }
+};
+
+// ============ EK ÖZELLİKLER ============
+let loadId = 0;
+const AUTH_ERR = {
+  'auth/invalid-credential': 'E-posta veya şifre yanlış.', 'auth/wrong-password': 'Şifre yanlış.', 'auth/user-not-found': 'Bu e-posta kayıtlı değil.',
+  'auth/email-already-in-use': 'Bu e-posta zaten kayıtlı, giriş yap.', 'auth/weak-password': 'Şifre en az 6 karakter olmalı.',
+  'auth/invalid-email': 'E-posta geçersiz.', 'auth/operation-not-allowed': 'Firebase konsolunda E-posta/Şifre girişi açık değil.',
+  'auth/network-request-failed': 'İnternet bağlantısı yok.', 'auth/invalid-api-key': 'firebaseConfig içindeki apiKey yanlış.'
+};
+const favicon = u => { try { return 'https://www.google.com/s2/favicons?domain=' + new URL(u).hostname + '&sz=128'; } catch { return ''; } };
+function toast(t) { const d = el('div', 'toast', t); document.body.append(d); setTimeout(() => d.remove(), 2600); }
+const openItem = g => g.mode === 'external' ? askExternal(g) : openEmbed(g);
+const fkey = g => sec.col + ':' + (g.id || g.pid || g.name);
+const isFav = g => !!sec && (prof.favs || []).includes(fkey(g));
+function toggleFav(g) {
+  const k = fkey(g); prof.favs = prof.favs || [];
+  const i = prof.favs.indexOf(k);
+  if (i < 0) prof.favs.push(k); else prof.favs.splice(i, 1);
+  saveProfile(true);
+  if (filter === 'fav') render();
+}
+function setMode(m) { $('fMode').value = m; document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); }
+function preview() {
+  if (!sec) return;
+  const g = { name: $('fName').value.trim() || 'Önizleme', mode: $('fMode').value, desc: $('fDesc').value,
+    rating: parseFloat($('fRate').value) || 5, plays: $('fExtra').value.trim() || 'Yeni',
+    image: $('fImage').value.trim() || favicon($('fUrl').value.trim()) || sec.icon };
+  $('pvBox').innerHTML = ''; $('pvBox').append(card(g));
+}
+$('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setMode(b.dataset.m); preview(); } });
+$('addForm').addEventListener('input', preview);
+$('sortSel').addEventListener('change', render);
+$('rndBtn').onclick = () => { if (all.length) openItem(all[Math.floor(Math.random() * all.length)]); else toast('Henüz bir şey yok'); };
+$('aPass').addEventListener('keydown', e => { if (e.key === 'Enter') authGo('login'); });
+
+window.addEventListener('load', () => setTimeout(() => $('loading').classList.add('hidden'), 600));
+</script>
+</body>
+</html>
